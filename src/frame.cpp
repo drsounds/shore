@@ -9,6 +9,8 @@ namespace shore {
 
 SHFrame::SHFrame(const std::string& title, int w, int h)
     : title_(title), width_(w), height_(h), peer_(SHApp::CreateFramePeer(this)) {}
+SHFrame::SHFrame(const std::string& title, int w, int h, const SHFrameStyle& style)
+    : title_(title), width_(w), height_(h), style_(style), peer_(SHApp::CreateFramePeer(this)) {}
 SHFrame::~SHFrame() { view_.reset(); peer_.reset(); }
 
 void SHFrame::SetTitle(const std::string& t) { title_ = t; peer_->SetTitle(t); }
@@ -40,6 +42,14 @@ SHPanel* SHFrame::AddPanel(std::unique_ptr<SHPanel> panel) {
     return panels_.back().get();
 }
 void SHFrame::Show(bool show) { peer_->Show(show); }
+void SHFrame::Close() { peer_->Close(); }
+void* SHFrame::NativeHandle() const { return peer_->NativeHandle(); }
+SHSize SHFrame::ViewSize() const {
+    SHSize size;
+    if (!peer_->ViewSize(size.width, size.height)) { size.width = width_; size.height = height_; }
+    return size;
+}
+void SHFrame::SetCursor(SHCursor cursor) { cursor_ = cursor; peer_->SetCursor(cursor); }
 void SHFrame::Invalidate() { peer_->Invalidate(); }
 bool SHFrame::Dispatch(int id) {
     auto it = handlers_.find(id);
@@ -47,6 +57,9 @@ bool SHFrame::Dispatch(int id) {
     it->second();
     return true;
 }
-void SHFrame::Paint(SHCanvas& c) { if (view_) view_->OnDraw(c); }
+void SHFrame::Paint(SHCanvas& c) {
+    if (style_.hasBackground) c.FillRect(0, 0, c.Width(), c.Height(), style_.background);
+    if (view_) view_->OnDraw(c);
+}
 
 }  // namespace shore

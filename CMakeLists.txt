@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(shore VERSION 0.1.0 LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(GNUInstallDirs)
@@ -18,22 +18,28 @@ set(_core_sources
   src/app.cpp
   src/canvas.cpp
   src/concept.cpp
+  src/concept_manager.cpp
   src/dialog.cpp
   src/document.cpp
   src/document_object.cpp
   src/document_renderer.cpp
   src/feature.cpp
+  src/feature_manager.cpp
   src/feature_registry.cpp
   src/file_type.cpp
   src/file_type_registry.cpp
   src/frame.cpp
+  src/plugin_manager.cpp
   src/property_group.cpp
   src/property_panel.cpp
+  src/service_manager.cpp
   src/tool.cpp
   src/view.cpp
 )
 add_library(shore ${_core_sources})
 add_library(shore::shore ALIAS shore)
+target_compile_features(shore PUBLIC cxx_std_17)
+target_link_libraries(shore PRIVATE ${CMAKE_DL_LIBS}) # plugin libraries (dlopen)
 target_include_directories(shore PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -56,7 +62,7 @@ endif()
 if(SHORE_BUILD_TESTS)
   enable_testing()
   add_executable(shore_tests tests/test_shore.cpp)
-  target_sources(shore_tests PRIVATE tests/test_backend.cpp)
+  target_sources(shore_tests PRIVATE tests/test_backend.cpp tests/test_architecture.cpp)
   target_link_libraries(shore_tests PRIVATE shore)
   add_test(NAME shore_tests COMMAND shore_tests)
 endif()

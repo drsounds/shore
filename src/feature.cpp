@@ -22,19 +22,19 @@ void SHFeature::AddFeature(SHFeature* feature) {
     RegisterUnique(features_, feature);
 }
 
-void SHFeature::AddConcept(SHConcept* concept) {
-    if (!concept) return;
-    if (concept->parent_) {
-        auto& concepts = concept->parent_->concepts_;
-        concepts.erase(std::remove(concepts.begin(), concepts.end(), concept), concepts.end());
+void SHFeature::AddConcept(SHConcept* item) {
+    if (!item) return;
+    if (item->parent_) {
+        auto& concepts = item->parent_->concepts_;
+        concepts.erase(std::remove(concepts.begin(), concepts.end(), item), concepts.end());
     }
-    concept->parent_ = this;
-    RegisterUnique(concepts_, concept);
+    item->parent_ = this;
+    RegisterUnique(concepts_, item);
 }
 
 void SHFeature::Install(SHFrame& frame) const {
     InstallTools(frame);
-    for (SHConcept* concept : concepts_) if (concept) concept->Install(frame);
+    for (SHConcept* item : concepts_) if (item) item->Install(frame);
     for (SHFeature* feature : features_) if (feature) feature->Install(frame);
 }
 

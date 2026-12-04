@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <stdexcept>
 #include <shore/shore.h>
+#include "test_architecture.h"
 #include "test_backend.h"
 using namespace shore;
 
@@ -120,6 +121,33 @@ struct App : SHApp {
         tb->AddButton(7, "Go", "go-icon").AddSeparator();
         f->SetToolBar(std::move(tb));
         CHECK(f->ToolBar()->Items().size() == 2 && f->ToolBar()->Items()[0].icon == "go-icon");
+        // The OS bridge: styles, native handles and input reach the frame and view.
+        SHFrameStyle style = SHFrameStyle::Borderless(12, 25);
+        style.hasBackground = true;
+        SHFrame* borderless = AddFrame(std::unique_ptr<SHFrame>(new SHFrame("b", 300, 200, style)));
+        CHECK(borderless->Style().decoration == SHFrameDecoration::Borderless &&
+              borderless->Style().topCornerRadius == 12 && borderless->Style().captionHeight == 25);
+        CHECK(f->Style().decoration == SHFrameDecoration::Native);
+        CHECK(borderless->NativeHandle() == nullptr && borderless->ViewSize().width == 300);
+        borderless->SetCursor(SHCursor::Hand);
+        CHECK(borderless->Cursor() == SHCursor::Hand);
+        int fillsBefore = c.fills;
+        borderless->Paint(c);
+        CHECK(c.fills == fillsBefore + 1 && c.NativeHandle() == nullptr);
+        struct ClickView : View {
+            int clicks = 0;
+            void OnMouseDown(int, int) override { ++clicks; }
+        };
+        ClickView clicks;
+        SHMouseEvent press;
+        press.type = SHMouseEventType::Down;
+        press.button = SHMouseButton::Left;
+        clicks.OnMouseEvent(press);
+        press.button = SHMouseButton::Right;
+        clicks.OnMouseEvent(press);
+        std::intptr_t nativeResult = 0;
+        CHECK(clicks.clicks == 1 && !clicks.OnNativeEvent(SHNativeEvent(), nativeResult));
+
         f->SetView(nullptr);  // view destroyed -> removed from doc
         CHECK(doc.Views().empty());
         return true;
@@ -139,6 +167,7 @@ int main(int argc, char** argv) {
         rejectedMissingBackend = true;
     }
     CHECK(rejectedMissingBackend && SHApp::Get() == nullptr);
+    TestArchitecture();
     App app;
     int rc = app.Run(argc, argv);
     CHECK(SHApp::Get() == nullptr);

@@ -21,6 +21,11 @@ public:
     virtual void DrawLine(int x1, int y1, int x2, int y2, SHColor c) = 0;
     virtual void DrawText(int x, int y, const std::string& text, SHColor c) = 0;
 
+    /// The platform drawing context behind the canvas (an HDC on Windows, a
+    /// CGContextRef on macOS, a wxDC* with wxWidgets, ...), for views that
+    /// draw with the platform's own API. Null when there is none.
+    virtual void* NativeHandle() const { return nullptr; }
+
     // Optional operations with default implementations.
     virtual void DrawRect(int x, int y, int w, int h, SHColor c);
     virtual void DrawEllipse(int x, int y, int w, int h, SHColor c);
